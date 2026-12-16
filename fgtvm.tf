@@ -241,6 +241,11 @@ resource "aws_instance" "fgtvm" {
   availability_zone = var.az1
   key_name          = var.keyname
 
+  # Boot only after the S3 config + license objects exist, so the FortiOS S3
+  # bootstrap fetch succeeds (config objects depend on the GWLB node IPs and
+  # are otherwise created after the instance has already booted).
+  depends_on = [aws_s3_object.fgtconf1, aws_s3_object.fgtlic1]
+
   // S3 bootstrap (official Fortinet pattern): licenses exceed the 16KB
   // user-data limit, so FortiOS fetches config + license from S3 at boot.
   // FortiFlex token mode passes the token inline (license-token) instead.
@@ -297,6 +302,8 @@ resource "aws_instance" "fgtvm2" {
   availability_zone = var.az2
   key_name          = var.keyname
 
+  depends_on = [aws_s3_object.fgtconf2, aws_s3_object.fgtlic2]
+
   user_data = var.license_format == "token" ? jsonencode({
     bucket        = aws_s3_bucket.fgtboot.id
     region        = var.region
@@ -349,6 +356,8 @@ resource "aws_instance" "fgtvm3" {
   instance_type     = var.size
   availability_zone = var.az3
   key_name          = var.keyname
+
+  depends_on = [aws_s3_object.fgtconf3, aws_s3_object.fgtlic3]
 
   user_data = var.license_format == "token" ? jsonencode({
     bucket        = aws_s3_bucket.fgtboot.id
