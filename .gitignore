@@ -1,0 +1,79 @@
+# =====================================================================
+# Terraform
+# =====================================================================
+# Local provider plugins / working dir
+.terraform/
+
+# State files — contain resource IDs, IPs, and user_data (license bytes).
+# Never commit. Use a remote backend (S3+DynamoDB) for shared state.
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Saved plan files (binary; embed user_data / license content).
+# NOTE: these are named "tfplan-<name>", not "*.tfplan".
+*.tfplan
+tfplan-*
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Override files (local, environment-specific)
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI config / credentials
+.terraformrc
+terraform.rc
+
+# Keep the dependency lock file committed for reproducible installs
+# (do NOT ignore .terraform.lock.hcl)
+
+# =====================================================================
+# Sensitive / environment-specific data
+# =====================================================================
+# Real variable values (IPs, passwords, key names, license paths).
+*.tfvars
+*.tfvars.json
+# ...but DO commit the sanitized example template:
+!terraform.tfvars.example
+
+# BYOL license files — proprietary, never commit.
+*.lic
+licenses/
+
+# SSH / private keys
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# =====================================================================
+# Local-only helper scripts (personal use; not part of the deployment).
+# Other environments perform these steps manually.
+# =====================================================================
+scripts/
+
+# =====================================================================
+# Logs / generated output
+# =====================================================================
+*.log
+
+# =====================================================================
+# Editor / IDE / OS
+# =====================================================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Local Claude Code settings (personal permissions)
+.claude/settings.local.json

@@ -1,0 +1,121 @@
+// ============================================
+// AWS SSO Profile Configuration
+// ============================================
+// This configuration uses AWS SSO profile for authentication.
+// Ensure you have logged in with: aws sso login --profile fortinet-admin
+//
+// To use a different SSO profile, update provider.tf accordingly.
+
+// ============================================
+// Region and Availability Zones
+// ============================================
+region = "ap-east-1"
+az1    = "ap-east-1a"
+az2    = "ap-east-1b"
+az3    = "ap-east-1c"
+
+// ============================================
+// Customer VPC Deployment Control
+// ============================================
+// Set to true for testing/development environments where you need
+// the Customer VPC (spoke) with an Apache web server to verify that egress
+// is inspected via TGW -> FortiGate GWLB.
+//
+// Set to false for production environments where:
+// - Customer VPC already exists, OR
+// - You only want to deploy the security VPC (FortiGates + GWLB + TGW)
+//
+// When set to false, no Customer VPC resources are created. Attach your
+// existing spoke VPCs to the Transit Gateway manually.
+deploy_customer_vpc = true
+
+// ============================================
+// Security VPC Configuration (FortiGate VPC)
+// ============================================
+vpccidr        = "10.1.0.0/16"
+publiccidraz1  = "10.1.0.0/24"
+privatecidraz1 = "10.1.1.0/24"
+publiccidraz2  = "10.1.2.0/24"
+privatecidraz2 = "10.1.3.0/24"
+publiccidraz3  = "10.1.4.0/24"
+privatecidraz3 = "10.1.5.0/24"
+
+// GWLB endpoint subnets (return-to-spoke traffic -> TGW)
+secgwlbecidraz1 = "10.1.10.0/28"
+secgwlbecidraz2 = "10.1.11.0/28"
+secgwlbecidraz3 = "10.1.12.0/28"
+
+// Transit Gateway attachment subnets (egress from TGW -> same-AZ GWLBe)
+sectgwcidraz1 = "10.1.20.0/28"
+sectgwcidraz2 = "10.1.21.0/28"
+sectgwcidraz3 = "10.1.22.0/28"
+
+// Management subnets (FortiGate port1 admin + FortiManager/FortiAnalyzer)
+secmgmtcidraz1 = "10.1.30.0/24"
+secmgmtcidraz2 = "10.1.31.0/24"
+secmgmtcidraz3 = "10.1.32.0/24"
+
+// ============================================
+// Customer VPC Configuration (spoke)
+// (Only used when deploy_customer_vpc = true)
+// ============================================
+csvpccidr        = "20.1.0.0/16"
+csprivatecidraz1 = "20.1.1.0/24"
+csprivatecidraz2 = "20.1.3.0/24"
+csprivatecidraz3 = "20.1.5.0/24"
+
+// Customer VPC Transit Gateway attachment subnets
+cstgwcidraz1 = "20.1.10.0/28"
+cstgwcidraz2 = "20.1.11.0/28"
+cstgwcidraz3 = "20.1.12.0/28"
+
+// ============================================
+// FortiGate VM Configuration
+// ============================================
+// License type: "byol" or "payg"
+license_type = "byol"
+
+// License format: "file" or "token"
+license_format = "file"
+
+// Instance architecture: "arm" or "x86"
+arch = "arm"
+
+// Instance type (must match architecture)
+// c8g.xlarge for arm, c5.xlarge for x86
+size = "c8g.xlarge"
+
+// Product versions — drive AMI discovery in the region (see ami.tf)
+fortigate_version     = "7.6.7"
+fortimanager_version  = "7.4.5"
+fortianalyzer_version = "7.4.5"
+fgt_ami               = "" # optional override; empty = discover by version/arch/license_type
+
+// SSH key name (must exist in AWS)
+keyname = "aws-demo-hk"
+
+// Admin HTTPS port for FortiGate
+adminsport = "443"
+
+// Bootstrap configuration file
+bootstrap-fgtvm = "fgtvm.conf"
+
+// License files (must exist locally when license_format = "file")
+// Provide paths to valid FortiGate VM license files
+licenses = [
+  "fgt1.lic",
+  "fgt2.lic",
+  "fgt3.lic"
+]
+
+// ============================================
+// FortiManager / FortiAnalyzer (central management + logging)
+// x86_64 appliances, deployed once in the AZ1 management subnet.
+// Accept the AWS Marketplace terms before launching, or pin AMI IDs below.
+// ============================================
+fmg_ami     = ""            # empty = auto-discover latest FortiManager marketplace AMI
+faz_ami     = ""            # empty = auto-discover latest FortiAnalyzer marketplace AMI
+fmg_size    = "m5.xlarge"
+faz_size    = "m5.xlarge"
+fmg_license = "fmg.lic"     # BYOL license file (or FortiFlex token when license_format = "token")
+faz_license = "faz.lic"
