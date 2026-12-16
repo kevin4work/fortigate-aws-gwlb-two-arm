@@ -159,6 +159,18 @@ set a new password. The enforced policy is: **≥12 chars, 1 upper, 1 lower, 1 d
   The **FAZ license validates offline** (local validation of a purchased license) —
   no internet needed.
 
+**Re-injecting the FAZ license manually** (only if it shows evaluation/invalid; it is
+normally applied at boot). Through the jump host, on the FAZ CLI:
+```
+execute add-vm-license "<full contents of licenses/faz.lic on ONE line, in double quotes>"
+```
+The argument must be the **whole file** (the `-----BEGIN/END FAZ VM LICENSE-----`
+markers + base64) collapsed to a single line and **double-quoted**. The bare base64
+key is rejected (`License was not valid`), and an unquoted value fails with
+`command parse error before 'license'` (the markers contain spaces). FAZ accepts it
+and reboots to validate. Equivalent GUI path: **System Settings → Dashboard → License
+Information → Upload**. Verify with `get system status` (`License Status: Valid`).
+
 If a FortiGate comes up **factory-fresh** (hostname `FortiGate-ARM64-AWS`, evaluation
 serial `FGVMEV…`, GWLB target unhealthy), the bootstrap did not apply — check the S3
 objects, the IAM instance profile, and that user-data is the JSON pointer (not gzip).
@@ -224,6 +236,8 @@ ssh -i <key> -J ubuntu@<JumpHostPublicIP> admin@<FGT1MgmtIP>
 | FMG SSH/HTTPS down after boot | EULA not accepted (§5a). Accept via serial console. |
 | `Unknown action` on FGT config commands | First-login password change still pending (§5b). Complete it on a non-pty session. |
 | FGT license stuck `Pending` | License validation path — FMG must be licensed/authorized; check `central-management` and FortiGuard reachability via FMG. |
+| FGT port1 SSH/HTTPS closed, but its GWLB target is healthy | FortiGate hung after the license-install reboot (console lacks the `License registration … VALID` line). Stop/start the instance to re-apply the bootstrap config; get FMG fully up so registration completes. |
+| `-J` SSH gives `Permission denied (publickey)` on the jump hop | `-J` doesn't pass `-i` to the jump hop. Run `ssh-add <key>` once, or use `-o ProxyCommand="ssh -i <key> -W %h:%p ubuntu@<JUMP>"`. |
 | Spoke egress returns no IP / wrong IP | GWLB targets unhealthy, or spoke route/TGW appliance mode mis-set. Check §8.2 and route tables. |
 | Apache `httpd` missing / SSM offline | The spoke has no internet until inspection works; once egress is up, install/start `httpd` and the SSM agent. |
 
