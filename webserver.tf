@@ -10,7 +10,7 @@ resource "null_resource" "fgtvm_ready" {
     aws_instance.fgtvm2,
     aws_instance.fgtvm3
   ]
-  count = var.deploy_customer_vpc ? 1 : 0
+  count = var.testing_spoke_vpc ? 1 : 0
 
   provisioner "local-exec" {
     command = "sleep 180" # Wait 3 minutes for FortiGate VMs to fully boot and configure
@@ -39,7 +39,7 @@ data "aws_ami" "amazon_linux" {
 
 # IAM role for SSM Session Manager access (no inbound internet path needed)
 resource "aws_iam_role" "apache_ssm" {
-  count = var.deploy_customer_vpc ? 1 : 0
+  count = var.testing_spoke_vpc ? 1 : 0
   name  = "apache-ssm-role"
 
   assume_role_policy = jsonencode({
@@ -61,19 +61,19 @@ resource "aws_iam_role" "apache_ssm" {
 }
 
 resource "aws_iam_role_policy_attachment" "apache_ssm" {
-  count      = var.deploy_customer_vpc ? 1 : 0
+  count      = var.testing_spoke_vpc ? 1 : 0
   role       = aws_iam_role.apache_ssm[0].name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
 resource "aws_iam_instance_profile" "apache_ssm" {
-  count = var.deploy_customer_vpc ? 1 : 0
+  count = var.testing_spoke_vpc ? 1 : 0
   name  = "apache-ssm-profile"
   role  = aws_iam_role.apache_ssm[0].name
 }
 
 resource "aws_instance" "apache_server" {
-  count         = var.deploy_customer_vpc ? 1 : 0
+  count         = var.testing_spoke_vpc ? 1 : 0
   ami           = data.aws_ami.amazon_linux.id
   instance_type = "t3.micro"
   key_name      = var.keyname
@@ -99,7 +99,7 @@ resource "aws_instance" "apache_server" {
 }
 
 resource "aws_security_group" "apache_sg" {
-  count       = var.deploy_customer_vpc ? 1 : 0
+  count       = var.testing_spoke_vpc ? 1 : 0
   name        = "apache-sg"
   description = "Security group for Apache server"
   vpc_id      = aws_vpc.customer-vpc[0].id
@@ -138,11 +138,11 @@ resource "aws_security_group" "apache_sg" {
 }
 
 output "ApacheServerPrivateIP" {
-  value       = var.deploy_customer_vpc ? aws_instance.apache_server[0].private_ip : null
+  value       = var.testing_spoke_vpc ? aws_instance.apache_server[0].private_ip : null
   description = "Private IP of Apache server"
 }
 
 output "ApacheServerInstanceId" {
-  value       = var.deploy_customer_vpc ? aws_instance.apache_server[0].id : null
+  value       = var.testing_spoke_vpc ? aws_instance.apache_server[0].id : null
   description = "Instance ID of Apache server (use with: aws ssm start-session --target <id>)"
 }

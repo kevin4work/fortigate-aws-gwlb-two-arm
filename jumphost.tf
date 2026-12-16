@@ -2,7 +2,7 @@
 // GUI jump host (bastion) on the FMG public subnet.
 // Ubuntu desktop (XFCE + Firefox) exposed via noVNC (browser) over an SSH
 // tunnel, so device GUIs (FGT/FMG/FAZ) are reachable by private IP.
-// Also reaches the spoke web server via TGW (when deploy_customer_vpc).
+// Also reaches the spoke web server via TGW (when testing_spoke_vpc).
 // Toggle with var.deploy_jumphost.
 //
 // Access:
@@ -140,9 +140,9 @@ resource "aws_eip" "jumphost" {
 
 // Reach the spoke (testing spoke VPC) web server by private IP via TGW.
 resource "aws_route" "jumphost_to_customer" {
-  count                  = (var.deploy_jumphost && var.deploy_customer_vpc) ? 1 : 0
+  count                  = (var.deploy_jumphost && var.testing_spoke_vpc) ? 1 : 0
   route_table_id         = aws_route_table.fmgpublicrt.id
-  destination_cidr_block = var.csvpccidr
+  destination_cidr_block = var.spokevpccidr
   transit_gateway_id     = aws_ec2_transit_gateway.tgw.id
 }
 

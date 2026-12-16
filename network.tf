@@ -6,11 +6,12 @@
 //   GWLB endpoint --> GWLB --> FortiGate (GENEVE) --> SNAT out port3 --> IGW
 // Return path:
 //   Internet --> IGW --> FortiGate port3 (un-SNAT via session) --> GENEVE
-//   --> GWLB --> GWLB endpoint subnet  --customer CIDR-->  TGW --> spoke
+//   --> GWLB --> GWLB endpoint subnet  --spoke CIDR-->  TGW --> spoke
 // =====================================================================
 
 // Internet Gateway (security VPC internet edge: FortiGate port3 SNAT egress
-// and the management subnet for admin / FortiManager / FortiAnalyzer)
+// and the FortiManager public port2 ENI). The management subnet is PRIVATE
+// (no IGW route); FGT port1 / FMG port1 / FAZ reach FortiGuard via FMG.
 resource "aws_internet_gateway" "fgtvmigw" {
   vpc_id = aws_vpc.fgtvm-vpc.id
   tags = {
@@ -117,7 +118,7 @@ resource "aws_route_table" "gwlbert" {
 
 resource "aws_route" "gwlbe_to_tgw" {
   route_table_id         = aws_route_table.gwlbert.id
-  destination_cidr_block = var.csvpccidr
+  destination_cidr_block = var.spokevpccidr
   transit_gateway_id     = aws_ec2_transit_gateway.tgw.id
 }
 
@@ -200,7 +201,8 @@ resource "aws_route_table_association" "tgwsubnetaz3associate" {
 
 // ---------------------------------------------------------------------
 // Security Groups
-// (FortiGate EIPs — admin on port1, egress on port3 — live in fgtvm.tf)
+// (FortiGate egress EIPs on port3 live in fgtvm.tf; port1 has no EIP —
+//  admin access to FGT/FMG/FAZ is via the jump host or FMG public edge.)
 // ---------------------------------------------------------------------
 
 // Admin SG: FortiGate port1 (management subnet). SSH/HTTPS/FGFM.

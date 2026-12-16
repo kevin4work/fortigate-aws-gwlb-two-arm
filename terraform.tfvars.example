@@ -26,9 +26,9 @@ az3    = "ap-east-1c"
 //         inspection end-to-end (TGW -> FortiGate GWLB).
 // false = security VPC only (FortiGates + GWLB + TGW + FMG/FAZ); attach
 //         existing spoke VPCs to the Transit Gateway manually.
-deploy_customer_vpc = true
+testing_spoke_vpc = true
 
-// Spoke CIDRs for the FortiGate un-SNAT return routes. When deploy_customer_vpc
+// Spoke CIDRs for the FortiGate un-SNAT return routes. When testing_spoke_vpc
 // = false (production), set these to the real external spoke CIDRs.
 spoke_cidrs = ["20.1.0.0/16"]
 
@@ -60,17 +60,17 @@ secmgmtcidraz3 = "10.255.42.0/24"
 
 // ============================================
 // Testing Spoke VPC Configuration (spoke)
-// (Only used when deploy_customer_vpc = true)
+// (Only used when testing_spoke_vpc = true)
 // ============================================
-csvpccidr        = "20.1.0.0/16"
-csprivatecidraz1 = "20.1.1.0/24"
-csprivatecidraz2 = "20.1.3.0/24"
-csprivatecidraz3 = "20.1.5.0/24"
+spokevpccidr        = "20.1.0.0/16"
+spokeprivatecidraz1 = "20.1.1.0/24"
+spokeprivatecidraz2 = "20.1.3.0/24"
+spokeprivatecidraz3 = "20.1.5.0/24"
 
 // Testing Spoke VPC Transit Gateway attachment subnets
-cstgwcidraz1 = "20.1.10.0/28"
-cstgwcidraz2 = "20.1.11.0/28"
-cstgwcidraz3 = "20.1.12.0/28"
+spoketgwcidraz1 = "20.1.10.0/28"
+spoketgwcidraz2 = "20.1.11.0/28"
+spoketgwcidraz3 = "20.1.12.0/28"
 
 // ============================================
 // FortiGate VM Configuration
@@ -154,7 +154,7 @@ fgt3_port3_ip = "10.255.36.11"
 // GUI jump host (bastion) — noVNC desktop to reach device GUIs by private IP
 // ============================================
 // Reaches FGT/FMG/FAZ + the spoke web server by private IP. Web-server
-// reachability additionally requires deploy_customer_vpc = true.
+// reachability additionally requires testing_spoke_vpc = true.
 deploy_jumphost        = true
 jumphost_instance_type = "t3.xlarge" # GUI desktop + browser needs CPU/RAM
 // REQUIRED — set your own VNC password (max 8 chars, VNC limit). No default

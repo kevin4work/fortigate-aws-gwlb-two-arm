@@ -90,32 +90,32 @@ variable "secmgmtcidraz3" {
 // VPC for Testing Spoke VPC (spoke)
 // Egress-only centralized inspection: the testing spoke VPC has no IGW, no public
 // subnets and no GWLB endpoints. Private subnets route to the Transit Gateway.
-variable "csvpccidr" {
+variable "spokevpccidr" {
   default = "20.1.0.0/16"
 }
 
-variable "csprivatecidraz1" {
+variable "spokeprivatecidraz1" {
   default = "20.1.1.0/24"
 }
 
-variable "csprivatecidraz2" {
+variable "spokeprivatecidraz2" {
   default = "20.1.3.0/24"
 }
 
-variable "csprivatecidraz3" {
+variable "spokeprivatecidraz3" {
   default = "20.1.5.0/24"
 }
 
 // Testing Spoke VPC Transit Gateway attachment subnets (one per AZ)
-variable "cstgwcidraz1" {
+variable "spoketgwcidraz1" {
   default = "20.1.10.0/28"
 }
 
-variable "cstgwcidraz2" {
+variable "spoketgwcidraz2" {
   default = "20.1.11.0/28"
 }
 
-variable "cstgwcidraz3" {
+variable "spoketgwcidraz3" {
   default = "20.1.12.0/28"
 }
 
@@ -188,17 +188,17 @@ variable "adminsport" {
 
 // Deploy Testing Spoke VPC
 // Set to false to skip testing spoke VPC deployment
-variable "deploy_customer_vpc" {
+variable "testing_spoke_vpc" {
   type    = bool
   default = true
 }
 
 // Spoke CIDRs whose return traffic must be routed back through the GENEVE
-// tunnels after un-SNAT. Independent of deploy_customer_vpc: in production the
+// tunnels after un-SNAT. Independent of testing_spoke_vpc: in production the
 // spoke VPCs are external, so list their real CIDRs here (lab default matches
 // the optional testing spoke VPC). Empty list = no spoke return routes.
 variable "spoke_cidrs" {
-  description = "Spoke/customer CIDRs for the FortiGate un-SNAT return routes."
+  description = "Spoke CIDRs for the FortiGate un-SNAT return routes."
   type        = list(string)
   default     = ["20.1.0.0/16"]
 }
@@ -346,7 +346,7 @@ variable "fgt3_port3_ip" {
 
 // Optional SSH bastion on the public subnet for troubleshooting. Reaches all
 // Fortinet devices (mgmt/private/public ENIs) via VPC-local routes and the
-// spoke web server via TGW (requires deploy_customer_vpc = true).
+// spoke web server via TGW (requires testing_spoke_vpc = true).
 variable "deploy_jumphost" {
   description = "Create an SSH jump host on the FMG public subnet."
   type        = bool

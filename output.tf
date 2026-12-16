@@ -55,7 +55,7 @@ output "LoadBalancerPrivateIPAZ3" {
 }
 
 output "TestingSpokeVPC" {
-  value = var.deploy_customer_vpc ? aws_vpc.customer-vpc[0].id : null
+  value = var.testing_spoke_vpc ? aws_vpc.customer-vpc[0].id : null
 }
 
 output "FGTVPC" {

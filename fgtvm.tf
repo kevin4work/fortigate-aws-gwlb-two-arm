@@ -243,7 +243,13 @@ resource "aws_instance" "fgtvm" {
 
   // S3 bootstrap (official Fortinet pattern): licenses exceed the 16KB
   // user-data limit, so FortiOS fetches config + license from S3 at boot.
-  user_data = jsonencode({
+  // FortiFlex token mode passes the token inline (license-token) instead.
+  user_data = var.license_format == "token" ? jsonencode({
+    bucket        = aws_s3_bucket.fgtboot.id
+    region        = var.region
+    license-token = file(var.licenses[0])
+    config        = var.bootstrap-fgtvm
+  }) : jsonencode({
     bucket  = aws_s3_bucket.fgtboot.id
     region  = var.region
     license = var.licenses[0]
@@ -291,7 +297,12 @@ resource "aws_instance" "fgtvm2" {
   availability_zone = var.az2
   key_name          = var.keyname
 
-  user_data = jsonencode({
+  user_data = var.license_format == "token" ? jsonencode({
+    bucket        = aws_s3_bucket.fgtboot.id
+    region        = var.region
+    license-token = file(var.licenses[1])
+    config        = "${var.bootstrap-fgtvm}2"
+  }) : jsonencode({
     bucket  = aws_s3_bucket.fgtboot.id
     region  = var.region
     license = var.licenses[1]
@@ -339,7 +350,12 @@ resource "aws_instance" "fgtvm3" {
   availability_zone = var.az3
   key_name          = var.keyname
 
-  user_data = jsonencode({
+  user_data = var.license_format == "token" ? jsonencode({
+    bucket        = aws_s3_bucket.fgtboot.id
+    region        = var.region
+    license-token = file(var.licenses[2])
+    config        = "${var.bootstrap-fgtvm}3"
+  }) : jsonencode({
     bucket  = aws_s3_bucket.fgtboot.id
     region  = var.region
     license = var.licenses[2]

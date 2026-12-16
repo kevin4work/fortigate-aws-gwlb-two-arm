@@ -2,7 +2,7 @@
 // AWS Transit Gateway for centralized egress inspection
 //
 // Single route table (egress-only, one spoke):
-//   - customer attachment associated + propagates its CIDR
+//   - spoke attachment associated + propagates its CIDR
 //   - security attachment associated (appliance mode ON), no propagation
 //   - static 0.0.0.0/0 -> security attachment
 //
@@ -35,9 +35,9 @@ resource "aws_ec2_transit_gateway_vpc_attachment" "security" {
   }
 }
 
-// Testing Spoke VPC attachment (spoke). Optional via deploy_customer_vpc.
+// Testing Spoke VPC attachment (spoke). Optional via testing_spoke_vpc.
 resource "aws_ec2_transit_gateway_vpc_attachment" "customer" {
-  count              = var.deploy_customer_vpc ? 1 : 0
+  count              = var.testing_spoke_vpc ? 1 : 0
   subnet_ids         = [aws_subnet.cstgwsubnetaz1[0].id, aws_subnet.cstgwsubnetaz2[0].id, aws_subnet.cstgwsubnetaz3[0].id]
   transit_gateway_id = aws_ec2_transit_gateway.tgw.id
   vpc_id             = aws_vpc.customer-vpc[0].id
@@ -66,14 +66,14 @@ resource "aws_ec2_transit_gateway_route_table_association" "security" {
 }
 
 resource "aws_ec2_transit_gateway_route_table_association" "customer" {
-  count                          = var.deploy_customer_vpc ? 1 : 0
+  count                          = var.testing_spoke_vpc ? 1 : 0
   transit_gateway_attachment_id  = aws_ec2_transit_gateway_vpc_attachment.customer[0].id
   transit_gateway_route_table_id = aws_ec2_transit_gateway_route_table.rt.id
 }
 
 // Propagate the testing spoke VPC CIDR so return traffic can find the spoke.
 resource "aws_ec2_transit_gateway_route_table_propagation" "customer" {
-  count                          = var.deploy_customer_vpc ? 1 : 0
+  count                          = var.testing_spoke_vpc ? 1 : 0
   transit_gateway_attachment_id  = aws_ec2_transit_gateway_vpc_attachment.customer[0].id
   transit_gateway_route_table_id = aws_ec2_transit_gateway_route_table.rt.id
 }

@@ -7,8 +7,8 @@
 // =====================================================================
 
 resource "aws_vpc" "customer-vpc" {
-  count                = var.deploy_customer_vpc ? 1 : 0
-  cidr_block           = var.csvpccidr
+  count                = var.testing_spoke_vpc ? 1 : 0
+  cidr_block           = var.spokevpccidr
   enable_dns_support   = true
   enable_dns_hostnames = true
   instance_tenancy     = "default"
@@ -19,9 +19,9 @@ resource "aws_vpc" "customer-vpc" {
 
 // Private workload subnets (one per AZ)
 resource "aws_subnet" "csprivatesubnetaz1" {
-  count             = var.deploy_customer_vpc ? 1 : 0
+  count             = var.testing_spoke_vpc ? 1 : 0
   vpc_id            = aws_vpc.customer-vpc[0].id
-  cidr_block        = var.csprivatecidraz1
+  cidr_block        = var.spokeprivatecidraz1
   availability_zone = var.az1
   tags = {
     Name = "spoke private subnet az1"
@@ -29,9 +29,9 @@ resource "aws_subnet" "csprivatesubnetaz1" {
 }
 
 resource "aws_subnet" "csprivatesubnetaz2" {
-  count             = var.deploy_customer_vpc ? 1 : 0
+  count             = var.testing_spoke_vpc ? 1 : 0
   vpc_id            = aws_vpc.customer-vpc[0].id
-  cidr_block        = var.csprivatecidraz2
+  cidr_block        = var.spokeprivatecidraz2
   availability_zone = var.az2
   tags = {
     Name = "spoke private subnet az2"
@@ -39,9 +39,9 @@ resource "aws_subnet" "csprivatesubnetaz2" {
 }
 
 resource "aws_subnet" "csprivatesubnetaz3" {
-  count             = var.deploy_customer_vpc ? 1 : 0
+  count             = var.testing_spoke_vpc ? 1 : 0
   vpc_id            = aws_vpc.customer-vpc[0].id
-  cidr_block        = var.csprivatecidraz3
+  cidr_block        = var.spokeprivatecidraz3
   availability_zone = var.az3
   tags = {
     Name = "spoke private subnet az3"
@@ -50,9 +50,9 @@ resource "aws_subnet" "csprivatesubnetaz3" {
 
 // Transit Gateway attachment subnets (one per AZ)
 resource "aws_subnet" "cstgwsubnetaz1" {
-  count             = var.deploy_customer_vpc ? 1 : 0
+  count             = var.testing_spoke_vpc ? 1 : 0
   vpc_id            = aws_vpc.customer-vpc[0].id
-  cidr_block        = var.cstgwcidraz1
+  cidr_block        = var.spoketgwcidraz1
   availability_zone = var.az1
   tags = {
     Name = "spoke tgw subnet az1"
@@ -60,9 +60,9 @@ resource "aws_subnet" "cstgwsubnetaz1" {
 }
 
 resource "aws_subnet" "cstgwsubnetaz2" {
-  count             = var.deploy_customer_vpc ? 1 : 0
+  count             = var.testing_spoke_vpc ? 1 : 0
   vpc_id            = aws_vpc.customer-vpc[0].id
-  cidr_block        = var.cstgwcidraz2
+  cidr_block        = var.spoketgwcidraz2
   availability_zone = var.az2
   tags = {
     Name = "spoke tgw subnet az2"
@@ -70,9 +70,9 @@ resource "aws_subnet" "cstgwsubnetaz2" {
 }
 
 resource "aws_subnet" "cstgwsubnetaz3" {
-  count             = var.deploy_customer_vpc ? 1 : 0
+  count             = var.testing_spoke_vpc ? 1 : 0
   vpc_id            = aws_vpc.customer-vpc[0].id
-  cidr_block        = var.cstgwcidraz3
+  cidr_block        = var.spoketgwcidraz3
   availability_zone = var.az3
   tags = {
     Name = "spoke tgw subnet az3"
@@ -83,7 +83,7 @@ resource "aws_subnet" "cstgwsubnetaz3" {
 // A single shared route table is sufficient because all AZs egress through
 // the same TGW (appliance mode on the security attachment keeps flows symmetric).
 resource "aws_route_table" "csprivatert" {
-  count      = var.deploy_customer_vpc ? 1 : 0
+  count      = var.testing_spoke_vpc ? 1 : 0
   depends_on = [aws_ec2_transit_gateway_vpc_attachment.customer]
   vpc_id     = aws_vpc.customer-vpc[0].id
 
@@ -93,26 +93,26 @@ resource "aws_route_table" "csprivatert" {
 }
 
 resource "aws_route" "csinternalroute" {
-  count                  = var.deploy_customer_vpc ? 1 : 0
+  count                  = var.testing_spoke_vpc ? 1 : 0
   route_table_id         = aws_route_table.csprivatert[0].id
   destination_cidr_block = "0.0.0.0/0"
   transit_gateway_id     = aws_ec2_transit_gateway.tgw.id
 }
 
 resource "aws_route_table_association" "csinternalassociateaz1" {
-  count          = var.deploy_customer_vpc ? 1 : 0
+  count          = var.testing_spoke_vpc ? 1 : 0
   subnet_id      = aws_subnet.csprivatesubnetaz1[0].id
   route_table_id = aws_route_table.csprivatert[0].id
 }
 
 resource "aws_route_table_association" "csinternalassociateaz2" {
-  count          = var.deploy_customer_vpc ? 1 : 0
+  count          = var.testing_spoke_vpc ? 1 : 0
   subnet_id      = aws_subnet.csprivatesubnetaz2[0].id
   route_table_id = aws_route_table.csprivatert[0].id
 }
 
 resource "aws_route_table_association" "csinternalassociateaz3" {
-  count          = var.deploy_customer_vpc ? 1 : 0
+  count          = var.testing_spoke_vpc ? 1 : 0
   subnet_id      = aws_subnet.csprivatesubnetaz3[0].id
   route_table_id = aws_route_table.csprivatert[0].id
 }
