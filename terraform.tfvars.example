@@ -1,9 +1,14 @@
+// =====================================================================
+// Example variables — copy to terraform.tfvars and adjust for your account.
+// Values mirror the reference lab (security VPC 10.255.32.0/20, spoke
+// 20.1.0.0/16, FortiOS/FMG/FAZ 7.6.9). terraform.tfvars is gitignored.
+// =====================================================================
+
 // ============================================
 // AWS SSO Profile Configuration
 // ============================================
-// This configuration uses AWS SSO profile for authentication.
+// This configuration uses an AWS SSO profile for authentication.
 // Ensure you have logged in with: aws sso login --profile fortinet-admin
-//
 // To use a different SSO profile, update provider.tf accordingly.
 
 // ============================================
@@ -15,48 +20,46 @@ az2    = "ap-east-1b"
 az3    = "ap-east-1c"
 
 // ============================================
-// Customer VPC Deployment Control
+// Testing Spoke VPC Deployment Control
 // ============================================
-// Set to true for testing/development environments where you need
-// the Customer VPC (spoke) with an Apache web server to verify that egress
-// is inspected via TGW -> FortiGate GWLB.
-//
-// Set to false for production environments where:
-// - Customer VPC already exists, OR
-// - You only want to deploy the security VPC (FortiGates + GWLB + TGW)
-//
-// When set to false, no Customer VPC resources are created. Attach your
-// existing spoke VPCs to the Transit Gateway manually.
+// true  = deploy the testing spoke VPC + Apache server to verify egress
+//         inspection end-to-end (TGW -> FortiGate GWLB).
+// false = security VPC only (FortiGates + GWLB + TGW + FMG/FAZ); attach
+//         existing spoke VPCs to the Transit Gateway manually.
 deploy_customer_vpc = true
+
+// Spoke CIDRs for the FortiGate un-SNAT return routes. When deploy_customer_vpc
+// = false (production), set these to the real external spoke CIDRs.
+spoke_cidrs = ["20.1.0.0/16"]
 
 // ============================================
 // Security VPC Configuration (FortiGate VPC)
 // ============================================
-vpccidr        = "10.1.0.0/16"
-publiccidraz1  = "10.1.0.0/24"
-privatecidraz1 = "10.1.1.0/24"
-publiccidraz2  = "10.1.2.0/24"
-privatecidraz2 = "10.1.3.0/24"
-publiccidraz3  = "10.1.4.0/24"
-privatecidraz3 = "10.1.5.0/24"
+vpccidr        = "10.255.32.0/20"
+publiccidraz1  = "10.255.32.0/24"
+privatecidraz1 = "10.255.33.0/24"
+publiccidraz2  = "10.255.34.0/24"
+privatecidraz2 = "10.255.35.0/24"
+publiccidraz3  = "10.255.36.0/24"
+privatecidraz3 = "10.255.37.0/24"
 
 // GWLB endpoint subnets (return-to-spoke traffic -> TGW)
-secgwlbecidraz1 = "10.1.10.0/28"
-secgwlbecidraz2 = "10.1.11.0/28"
-secgwlbecidraz3 = "10.1.12.0/28"
+secgwlbecidraz1 = "10.255.38.0/28"
+secgwlbecidraz2 = "10.255.38.16/28"
+secgwlbecidraz3 = "10.255.38.32/28"
 
 // Transit Gateway attachment subnets (egress from TGW -> same-AZ GWLBe)
-sectgwcidraz1 = "10.1.20.0/28"
-sectgwcidraz2 = "10.1.21.0/28"
-sectgwcidraz3 = "10.1.22.0/28"
+sectgwcidraz1 = "10.255.39.0/28"
+sectgwcidraz2 = "10.255.39.16/28"
+sectgwcidraz3 = "10.255.39.32/28"
 
 // Management subnets (FortiGate port1 admin + FortiManager/FortiAnalyzer)
-secmgmtcidraz1 = "10.1.30.0/24"
-secmgmtcidraz2 = "10.1.31.0/24"
-secmgmtcidraz3 = "10.1.32.0/24"
+secmgmtcidraz1 = "10.255.40.0/24"
+secmgmtcidraz2 = "10.255.41.0/24"
+secmgmtcidraz3 = "10.255.42.0/24"
 
 // ============================================
-// Customer VPC Configuration (spoke)
+// Testing Spoke VPC Configuration (spoke)
 // (Only used when deploy_customer_vpc = true)
 // ============================================
 csvpccidr        = "20.1.0.0/16"
@@ -64,7 +67,7 @@ csprivatecidraz1 = "20.1.1.0/24"
 csprivatecidraz2 = "20.1.3.0/24"
 csprivatecidraz3 = "20.1.5.0/24"
 
-// Customer VPC Transit Gateway attachment subnets
+// Testing Spoke VPC Transit Gateway attachment subnets
 cstgwcidraz1 = "20.1.10.0/28"
 cstgwcidraz2 = "20.1.11.0/28"
 cstgwcidraz3 = "20.1.12.0/28"
@@ -75,23 +78,22 @@ cstgwcidraz3 = "20.1.12.0/28"
 // License type: "byol" or "payg"
 license_type = "byol"
 
-// License format: "file" or "token"
+// License format: "file" or "token" (FortiFlex)
 license_format = "file"
 
 // Instance architecture: "arm" or "x86"
 arch = "arm"
 
-// Instance type (must match architecture)
-// c8g.xlarge for arm, c5.xlarge for x86
+// Instance type (must match architecture): c8g.xlarge for arm, c8i.xlarge for x86
 size = "c8g.xlarge"
 
 // Product versions — drive AMI discovery in the region (see ami.tf)
-fortigate_version     = "7.6.7"
-fortimanager_version  = "7.4.5"
-fortianalyzer_version = "7.4.5"
+fortigate_version     = "7.6.9"
+fortimanager_version  = "7.6.9"
+fortianalyzer_version = "7.6.9"
 fgt_ami               = "" # optional override; empty = discover by version/arch/license_type
 
-// SSH key name (must exist in AWS)
+// SSH key pair name (must already exist in your AWS account) — replace with your own
 keyname = "aws-demo-hk"
 
 // Admin HTTPS port for FortiGate
@@ -100,12 +102,12 @@ adminsport = "443"
 // Bootstrap configuration file
 bootstrap-fgtvm = "fgtvm.conf"
 
-// License files (must exist locally when license_format = "file")
-// Provide paths to valid FortiGate VM license files
+// License files (must exist locally when license_format = "file").
+// Provide paths to your valid FortiGate-VM BYOL license files.
 licenses = [
-  "fgt1.lic",
-  "fgt2.lic",
-  "fgt3.lic"
+  "licenses/fgt1.lic",
+  "licenses/fgt2.lic",
+  "licenses/fgt3.lic"
 ]
 
 // ============================================
@@ -113,9 +115,49 @@ licenses = [
 // x86_64 appliances, deployed once in the AZ1 management subnet.
 // Accept the AWS Marketplace terms before launching, or pin AMI IDs below.
 // ============================================
-fmg_ami     = ""            # empty = auto-discover latest FortiManager marketplace AMI
-faz_ami     = ""            # empty = auto-discover latest FortiAnalyzer marketplace AMI
-fmg_size    = "m5.xlarge"
-faz_size    = "m5.xlarge"
-fmg_license = "fmg.lic"     # BYOL license file (or FortiFlex token when license_format = "token")
-faz_license = "faz.lic"
+fmg_ami     = "" # empty = auto-discover latest FortiManager marketplace AMI
+faz_ami     = "" # empty = auto-discover latest FortiAnalyzer marketplace AMI
+fmg_size    = "m7i.xlarge"
+faz_size    = "m7i.xlarge"
+fmg_license = "licenses/fmg.lic" # BYOL license file (or FortiFlex token when license_format = "token")
+faz_license = "licenses/faz.lic"
+
+// Pinned management IPs (AZ1 mgmt subnet) — used for FMG/FAZ license
+// registration and referenced by the FortiGate bootstrap template.
+fmg_ip = "10.255.40.156" # FMG port1 (private fabric)
+faz_ip = "10.255.40.47"  # FAZ port1 (private)
+
+// FortiManager serial (from its BYOL license). Pre-trusted on the FortiGates
+// via central-management "set serial-number". MUST match your own FMG license
+// serial (see fmg.lic / FMG 'get system status'), or FGFM trust will fail.
+fmg_serial = "FMGVMSTM26009275"
+
+// ============================================
+// Private-management design: FMG public edge + per-ENI static private IPs
+// ============================================
+// Public subnet for FMG port2 (internet edge: FortiGuard/license/admin).
+fmgpubliccidraz1 = "10.255.43.0/24"
+fmg_port2_ip     = "10.255.43.10"
+
+// FortiGate per-ENI private IPs (port1 mgmt / port2 GENEVE / port3 egress).
+fgt1_port1_ip = "10.255.40.11"
+fgt1_port2_ip = "10.255.33.11"
+fgt1_port3_ip = "10.255.32.11"
+fgt2_port1_ip = "10.255.41.11"
+fgt2_port2_ip = "10.255.35.11"
+fgt2_port3_ip = "10.255.34.11"
+fgt3_port1_ip = "10.255.42.11"
+fgt3_port2_ip = "10.255.37.11"
+fgt3_port3_ip = "10.255.36.11"
+
+// ============================================
+// GUI jump host (bastion) — noVNC desktop to reach device GUIs by private IP
+// ============================================
+// Reaches FGT/FMG/FAZ + the spoke web server by private IP. Web-server
+// reachability additionally requires deploy_customer_vpc = true.
+deploy_jumphost        = true
+jumphost_instance_type = "t3.xlarge" # GUI desktop + browser needs CPU/RAM
+// REQUIRED — set your own VNC password (max 8 chars, VNC limit). No default
+// is shipped. Access: ssh -i <key> -L 6080:localhost:6080 ubuntu@<JumpHostPublicIP>
+// then http://localhost:6080/vnc.html
+jumphost_vnc_password = "ChangeMe"
