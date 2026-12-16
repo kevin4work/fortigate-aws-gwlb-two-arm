@@ -143,7 +143,7 @@ resource "aws_route" "jumphost_to_customer" {
   count                  = (var.deploy_jumphost && var.testing_spoke_vpc) ? 1 : 0
   route_table_id         = aws_route_table.fmgpublicrt.id
   destination_cidr_block = var.spokevpccidr
-  transit_gateway_id     = aws_ec2_transit_gateway.tgw.id
+  transit_gateway_id     = local.tgw_id
 }
 
 output "JumpHostPublicIP" {

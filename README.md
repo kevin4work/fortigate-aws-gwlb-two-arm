@@ -72,11 +72,13 @@ terraform apply tfplan
 > `fortimanager_version` / `fortianalyzer_version` drive AMI discovery (`ami.tf`);
 > pin `fgt_ami` / `fmg_ami` / `faz_ami` to bypass. Accept FMG/FAZ Marketplace terms.
 
-### Testing spoke VPC control
-* `testing_spoke_vpc = true` (testing/dev): security VPC + spoke + Apache server to
-  verify egress inspection end-to-end.
-* `false` (production): security VPC only; attach existing spoke VPCs to the TGW manually
-  and set `spoke_cidrs` to their real CIDRs.
+### Testing spoke VPC + TGW control
+* `testing_spoke_vpc = true` (testing/dev): security VPC + spoke + Apache server **and a
+  new Transit Gateway** (managed route table) to verify egress inspection end-to-end.
+* `false` (production): security VPC only — **no spoke VPC and no new TGW**. The security
+  VPC attaches to an **existing TGW** (`existing_tgw_id`, required). You manage that TGW's
+  route table (associate the security attachment, `0/0 → security attachment`, spoke
+  return routes/propagation) and set `spoke_cidrs` to your real spoke CIDRs.
 
 ## Outputs
 ```sh

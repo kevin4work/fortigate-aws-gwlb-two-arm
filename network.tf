@@ -116,10 +116,13 @@ resource "aws_route_table" "gwlbert" {
   }
 }
 
+// Return-to-spoke routes: one per spoke CIDR (testing spoke or real production
+// spokes), via the lab TGW or the existing production TGW.
 resource "aws_route" "gwlbe_to_tgw" {
+  for_each               = toset(var.spoke_cidrs)
   route_table_id         = aws_route_table.gwlbert.id
-  destination_cidr_block = var.spokevpccidr
-  transit_gateway_id     = aws_ec2_transit_gateway.tgw.id
+  destination_cidr_block = each.value
+  transit_gateway_id     = local.tgw_id
 }
 
 resource "aws_route_table_association" "gwlbe1associate" {

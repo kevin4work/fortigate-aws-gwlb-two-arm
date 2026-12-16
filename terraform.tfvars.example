@@ -20,16 +20,22 @@ az2    = "ap-east-1b"
 az3    = "ap-east-1c"
 
 // ============================================
-// Testing Spoke VPC Deployment Control
+// Testing Spoke VPC + Transit Gateway Control
 // ============================================
-// true  = deploy the testing spoke VPC + Apache server to verify egress
-//         inspection end-to-end (TGW -> FortiGate GWLB).
-// false = security VPC only (FortiGates + GWLB + TGW + FMG/FAZ); attach
-//         existing spoke VPCs to the Transit Gateway manually.
+// true  = full testing lab: deploy the testing spoke VPC + Apache server AND a
+//         new Transit Gateway (managed route table) to verify egress end-to-end.
+// false = production: no spoke VPC and no new TGW. The security VPC attaches to
+//         an EXISTING TGW (set existing_tgw_id below); manage that TGW's route
+//         table yourself and set spoke_cidrs to your real spoke CIDRs.
 testing_spoke_vpc = true
 
-// Spoke CIDRs for the FortiGate un-SNAT return routes. When testing_spoke_vpc
-// = false (production), set these to the real external spoke CIDRs.
+// Existing TGW to attach the security VPC to when testing_spoke_vpc = false.
+// Required for production; ignored when testing_spoke_vpc = true.
+existing_tgw_id = ""
+
+// Spoke CIDRs for the FortiGate un-SNAT return routes AND the GWLBe return
+// routes. When testing_spoke_vpc = false (production), set these to the real
+// external spoke CIDRs.
 spoke_cidrs = ["20.1.0.0/16"]
 
 // ============================================

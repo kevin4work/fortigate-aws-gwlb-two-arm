@@ -63,8 +63,8 @@ output "FGTVPC" {
 }
 
 output "TransitGatewayId" {
-  value       = aws_ec2_transit_gateway.tgw.id
-  description = "Transit Gateway used for centralized inspection"
+  value       = local.tgw_id
+  description = "Transit Gateway used for centralized inspection (created lab TGW, or existing_tgw_id in production)"
 }
 
 // FortiManager / FortiAnalyzer

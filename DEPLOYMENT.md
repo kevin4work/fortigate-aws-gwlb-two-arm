@@ -15,10 +15,17 @@ empty AWS account to a verified, working state.
 | FortiManager (`m7i.xlarge`, 7.6.9) | 1 | dual-homed: port1 private fabric + port2 public edge (EIP) |
 | FortiAnalyzer (`m7i.xlarge`, 7.6.9) | 1 | private only (no EIP, no internet) |
 | Gateway Load Balancer + 3 GWLB endpoints | 1 + 3 | cross-zone; GENEVE 6081; TCP health check 8008 |
-| Transit Gateway | 1 | appliance mode ON on the security attachment |
+| Transit Gateway | 0 or 1 | created only when `testing_spoke_vpc = true`; else the security VPC attaches to `existing_tgw_id` (appliance mode ON) |
 | GUI jump host (Ubuntu 24.04 + noVNC, `t3.xlarge`) | 1 | bastion to reach private device GUIs/SSH |
 | Testing spoke VPC + Apache test server | optional | `testing_spoke_vpc = true`; SSM-managed, no public IP |
 | S3 bootstrap bucket + IAM role + S3 gateway endpoint | 1 each | delivers FGT config + license (see §6) |
+
+> **Production mode (`testing_spoke_vpc = false`):** no spoke VPC, Apache server, or
+> new TGW is created. The security VPC attaches to your **existing** TGW
+> (`existing_tgw_id`, required). On that TGW you must yourself: associate the security
+> attachment with your route table, add `0.0.0.0/0 → security attachment`, and ensure
+> the spoke CIDRs route back (propagation or static). Set `spoke_cidrs` to your real
+> spoke CIDRs (used for the FGT un-SNAT and GWLBe return routes).
 
 ---
 
@@ -76,8 +83,9 @@ Edit `terraform.tfvars`. Key settings:
 | `fortigate_version`, `fortimanager_version`, `fortianalyzer_version` | drive AMI discovery |
 | `licenses`, `fmg_license`, `faz_license` | paths to your `.lic` files |
 | `fmg_serial` | **must match your FortiManager license serial** (FGTs pre-trust it) |
-| `testing_spoke_vpc` | `true` to deploy the testing spoke + Apache server |
-| `spoke_cidrs` | spoke CIDRs for the FGT un-SNAT return routes |
+| `testing_spoke_vpc` | `true` = lab (spoke + Apache + **new TGW**); `false` = production (**no** spoke/TGW) |
+| `existing_tgw_id` | existing TGW to attach the security VPC to when `testing_spoke_vpc = false` (required for production) |
+| `spoke_cidrs` | spoke CIDRs for the FGT un-SNAT **and GWLBe return** routes (real spokes in production) |
 | `deploy_jumphost`, `jumphost_instance_type` | GUI bastion |
 | `jumphost_vnc_password` | **required** — set your own (max 8 chars); no default shipped |
 | `vpccidr`, `*cidraz*`, `fmg_ip`, `faz_ip`, `fgtN_portM_ip` | network/IP plan (defaults match the example — a consistent `10.255.x` set) |

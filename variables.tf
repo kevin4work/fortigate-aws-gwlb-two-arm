@@ -187,11 +187,24 @@ variable "adminsport" {
   default = "443"
 }
 
-// Deploy Testing Spoke VPC
-// Set to false to skip testing spoke VPC deployment
+// Deploy the testing spoke VPC AND the lab Transit Gateway.
+//   true  = full testing lab: create the spoke VPC, a new TGW, and manage the
+//           TGW route table (0/0 -> security attachment, spoke CIDR propagated).
+//   false = production: do NOT create the spoke VPC or a TGW. Attach the security
+//           VPC to an EXISTING TGW (set existing_tgw_id) and manage that TGW's
+//           route table yourself. Set spoke_cidrs to your real spoke CIDRs.
 variable "testing_spoke_vpc" {
   type    = bool
   default = true
+}
+
+// Existing Transit Gateway to attach the security VPC to when
+// testing_spoke_vpc = false (production). Required in that case; ignored when
+// testing_spoke_vpc = true (a lab TGW is created instead).
+variable "existing_tgw_id" {
+  description = "Existing TGW ID used when testing_spoke_vpc = false. Must be set for production."
+  type        = string
+  default     = ""
 }
 
 // Spoke CIDRs whose return traffic must be routed back through the GENEVE
