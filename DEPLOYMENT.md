@@ -80,13 +80,13 @@ Edit `terraform.tfvars`. Key settings:
 | `spoke_cidrs` | spoke CIDRs for the FGT un-SNAT return routes |
 | `deploy_jumphost`, `jumphost_instance_type` | GUI bastion |
 | `jumphost_vnc_password` | **required** — set your own (max 8 chars); no default shipped |
-| `vpccidr`, `*cidraz*`, `fmg_ip`, `faz_ip`, `fgtN_portM_ip` | network/IP plan — **use the example values** (a consistent set) |
+| `vpccidr`, `*cidraz*`, `fmg_ip`, `faz_ip`, `fgtN_portM_ip` | network/IP plan (defaults match the example — a consistent `10.255.x` set) |
 
-> **Always start from `terraform.tfvars.example`.** The variable *defaults* in
-> `variables.tf` are NOT a consistent set (legacy `10.1.x` CIDRs vs `10.255.x` pinned
-> IPs), so a bare `terraform apply` without tfvars fails. The example values are a
-> working, internally-consistent plan — each pinned IP falls inside its subnet. Change
-> them only as a coherent plan.
+> The variable defaults in `variables.tf` form a consistent `10.255.x` plan (each
+> pinned IP falls inside its subnet), matching `terraform.tfvars.example`. Still start
+> from the example and set your own `keyname`, license paths, `fmg_serial` and
+> `jumphost_vnc_password`. If you change the IP plan, keep it coherent (pinned IPs
+> inside their subnets, subnets inside `vpccidr`).
 
 ---
 

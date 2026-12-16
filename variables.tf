@@ -17,74 +17,75 @@ variable "az3" {
 
 // VPC for FortiGate Security VPC
 variable "vpccidr" {
-  default = "10.1.0.0/16"
+  default = "10.255.32.0/20"
 }
 
 variable "publiccidraz1" {
-  default = "10.1.0.0/24"
+  default = "10.255.32.0/24"
 }
 
 variable "privatecidraz1" {
-  default = "10.1.1.0/24"
+  default = "10.255.33.0/24"
 }
 
 variable "publiccidraz2" {
-  default = "10.1.2.0/24"
+  default = "10.255.34.0/24"
 }
 
 variable "privatecidraz2" {
-  default = "10.1.3.0/24"
+  default = "10.255.35.0/24"
 }
 
 variable "publiccidraz3" {
-  default = "10.1.4.0/24"
+  default = "10.255.36.0/24"
 }
 
 variable "privatecidraz3" {
-  default = "10.1.5.0/24"
+  default = "10.255.37.0/24"
 }
 
 // Security VPC GWLB endpoint subnets (one per AZ). Return-to-spoke traffic
 // from the FortiGates lands here and is routed to the Transit Gateway.
 variable "secgwlbecidraz1" {
-  default = "10.1.10.0/28"
+  default = "10.255.38.0/28"
 }
 
 variable "secgwlbecidraz2" {
-  default = "10.1.11.0/28"
+  default = "10.255.38.16/28"
 }
 
 variable "secgwlbecidraz3" {
-  default = "10.1.12.0/28"
+  default = "10.255.38.32/28"
 }
 
 // Security VPC Transit Gateway attachment subnets (one per AZ). Egress traffic
 // arriving from the TGW is routed from here to the same-AZ GWLB endpoint.
 variable "sectgwcidraz1" {
-  default = "10.1.20.0/28"
+  default = "10.255.39.0/28"
 }
 
 variable "sectgwcidraz2" {
-  default = "10.1.21.0/28"
+  default = "10.255.39.16/28"
 }
 
 variable "sectgwcidraz3" {
-  default = "10.1.22.0/28"
+  default = "10.255.39.32/28"
 }
 
 // Security VPC management subnets (one per AZ). Dedicated admin network:
 // FortiGate port1 (admin, root VDOM) plus FortiManager / FortiAnalyzer.
-// Routes to the IGW for license fetch, admin access and FMG/FAZ updates.
+// PRIVATE (local VPC routes only, no IGW route); FortiGuard/license traffic is
+// proxied by FortiManager via its public port2 ENI.
 variable "secmgmtcidraz1" {
-  default = "10.1.30.0/24"
+  default = "10.255.40.0/24"
 }
 
 variable "secmgmtcidraz2" {
-  default = "10.1.31.0/24"
+  default = "10.255.41.0/24"
 }
 
 variable "secmgmtcidraz3" {
-  default = "10.1.32.0/24"
+  default = "10.255.42.0/24"
 }
 
 // VPC for Testing Spoke VPC (spoke)
@@ -236,11 +237,11 @@ variable "faz_ami" {
 
 // Instance types (x86_64; FortiManager/FortiAnalyzer have no ARM AMIs)
 variable "fmg_size" {
-  default = "m8i.xlarge"
+  default = "m7i.xlarge"
 }
 
 variable "faz_size" {
-  default = "m8i.xlarge"
+  default = "m7i.xlarge"
 }
 
 // BYOL license files (license_format = "file"), or FortiFlex tokens ("token")
