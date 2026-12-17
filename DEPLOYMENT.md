@@ -22,10 +22,16 @@ empty AWS account to a verified, working state.
 
 > **Production mode (`testing_spoke_vpc = false`):** no spoke VPC, Apache server, or
 > new TGW is created. The security VPC attaches to your **existing** TGW
-> (`existing_tgw_id`, required). On that TGW you must yourself: associate the security
-> attachment with your route table, add `0.0.0.0/0 → security attachment`, and ensure
-> the spoke CIDRs route back (propagation or static). Set `spoke_cidrs` to your real
-> spoke CIDRs (used for the FGT un-SNAT and GWLBe return routes).
+> (`existing_tgw_id`, required). You own that TGW's routing and the spoke routing:
+> - **Spoke → internet:** in the TGW route table used by the **spoke** attachment(s),
+>   add `0.0.0.0/0 → security attachment` (associate the security attachment with that
+>   RT if needed). Each real spoke VPC's subnet route tables need `0.0.0.0/0 → TGW`.
+> - **Return → spoke:** in the TGW route table associated with the **security**
+>   attachment, ensure the spoke CIDRs route back to the spoke attachment(s)
+>   (propagation or static). With one shared RT both directions live in it; with
+>   separate RTs the `0/0` and the spoke-return routes belong to different RTs.
+> - Set `spoke_cidrs` to your real spoke CIDRs (used for the FGT un-SNAT and GWLBe
+>   return routes).
 
 ---
 
@@ -102,13 +108,13 @@ Edit `terraform.tfvars`. Key settings:
 
 ```sh
 terraform init
-terraform plan -out=tfplan        # review: ~127 resources on a fresh account
+terraform plan -out=tfplan        # lab mode ~138 resources; production ~112
 terraform apply tfplan
 ```
 
-Apply takes ~10–15 min (TGW/GWLB provisioning + a built-in 3-minute FortiGate
-readiness wait before the Apache server is created). When it finishes, note the
-outputs:
+Apply takes ~10–15 min (TGW/GWLB provisioning). In **lab mode** there is also a
+built-in 3-minute FortiGate readiness wait before the Apache server is created
+(skipped in production). When it finishes, note the outputs:
 
 ```sh
 terraform output
@@ -191,6 +197,10 @@ See §9.
 There is **no admin EIP on FGT port1 or FAZ** (private management design). Reach them
 through the jump host or the FMG public edge.
 
+> **Production:** the jump host has no route to real spoke CIDRs by default
+> (`jumphost_to_customer` is lab-only). To reach real spokes from the jump host, add a
+> route `<spoke CIDR> → existing TGW` in the FMG-public route table.
+
 ### GUI via the jump host (noVNC)
 ```sh
 ssh -i <key> -L 6080:localhost:6080 ubuntu@<JumpHostPublicIP>
@@ -230,6 +240,8 @@ ssh -i <key> -J ubuntu@<JumpHostPublicIP> admin@<FGT1MgmtIP>
    ```
    The returned IP **must be one of `FGT{1,2,3}EgressIP`** — proving the path
    spoke → TGW → GWLB → FortiGate SNAT → internet.
+   **Production:** run the same `curl -s https://checkip.amazonaws.com` from an
+   instance in a real spoke VPC; the returned IP must likewise be an FGT egress EIP.
 4. On a FortiGate (FG-traffic VDOM): `get router info routing-table all`
    (`0/0 via port3`), `diagnose sys session list`, and confirm logs arrive in FAZ.
 

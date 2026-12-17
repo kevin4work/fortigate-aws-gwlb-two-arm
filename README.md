@@ -47,8 +47,10 @@ edge of its own and there is no NAT Gateway.
   three GENEVE interfaces on port2 (cross-zone GWLB); policy `awszone → port3` with NAT;
   register to FMG (FGFM/541) and log to FAZ (OFTP/514).
 * **One GWLB** (cross-zone) with three FGT port2 targets, TCP health check on **8008**.
-* **One Transit Gateway**, single RT: security attachment (**appliance mode ON**),
-  spoke attachment, `0/0 → security attachment`, spoke CIDR propagated.
+* **Transit Gateway** — *lab mode only* (`testing_spoke_vpc = true`): one TGW, single
+  RT, security attachment (**appliance mode ON**) + spoke attachment, `0/0 → security
+  attachment`, spoke CIDR propagated. In production the security VPC attaches to your
+  existing TGW (`existing_tgw_id`) instead — see [DEPLOYMENT.md §1](./DEPLOYMENT.md).
 * **GUI jump host** (Ubuntu + noVNC) on the FMG public subnet, with an EIP.
 * **S3 bootstrap** (bucket + IAM role/profile + S3 gateway endpoint) delivering FGT
   config + license — see [DEPLOYMENT.md §6](./DEPLOYMENT.md).

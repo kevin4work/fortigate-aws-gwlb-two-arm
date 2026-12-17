@@ -212,7 +212,7 @@ variable "existing_tgw_id" {
 // spoke VPCs are external, so list their real CIDRs here (lab default matches
 // the optional testing spoke VPC). Empty list = no spoke return routes.
 variable "spoke_cidrs" {
-  description = "Spoke CIDRs for the FortiGate un-SNAT return routes."
+  description = "Spoke CIDRs for the FortiGate un-SNAT return routes and the GWLBe return-to-spoke routes."
   type        = list(string)
   default     = ["20.1.0.0/16"]
 }
